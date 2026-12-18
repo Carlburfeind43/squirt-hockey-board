@@ -476,6 +476,7 @@ const PLAYS=[
   {p:[55,7],car:'LW',say:'LD passes up the wall to LW. A hard pass, flat on the ice.'},
   {p:[66,42.5],car:'C',say:'C swings through the middle with speed. LW gives it to C.'},
   {p:[105,42.5],car:'C',say:'C carries over the red line. Both wings stay wide and get ahead.'},
+  {p:[129,44],car:'C',ov:{LW:[124,9],RW:[124,76],LD:[98,30],RD:[98,55]},say:'C takes the puck over their blue line first. The wings reach the line with C but stay onside until the puck is in.'},
   {p:[140,60],car:'C',say:'Over their blue line: C drives wide, RW goes hard to the net, LW comes in high.'}]},
  {name:'D-to-D breakout',key:'Pressure on one side? Go the other way.',f:[
   {p:[6,38],car:'LD',opp:[[24,20]],say:'Their forward is chasing LD. LD takes the puck behind our net.'},
@@ -484,6 +485,7 @@ const PLAYS=[
   {p:[100,74],car:'RW',say:'RW skates it up the open side. C and LW join the rush.'}]},
  {name:'Wide rush, drive the net',key:'One wide, one to the net, one to the far post.',f:[
   {p:[110,12],car:'LW',say:'LW carries the puck wide down the boards.'},
+  {p:[129,10],car:'LW',ov:{C:[124,40],RW:[123,66]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
   {p:[142,10],car:'LW',ov:{C:[168,40],RW:[160,66]},say:'C drives straight to the net, stick on the ice. RW heads for the far post.'},
   {p:[178,57],car:'RW',ov:{C:[180,38],LW:[158,14]},say:'LW passes across to RW at the far post.'},
   {shot:1,say:'RW shoots into the open side. C is at the net for the rebound.'}]},
@@ -499,6 +501,7 @@ const PLAYS=[
   {shot:1,ov:{LW:[182,35],RW:[182,51]},say:'The shooting lane is open: LD shoots low. C screens the goalie, LW and RW crash the net for rebounds.'}]},
  {name:'D jumps in, F covers',key:'When a D goes to the net, a forward takes the D\'s spot at the point.',f:[
   {p:[118,20],car:'LD',say:'LD has open ice and carries the puck up the left side.'},
+  {p:[129,21],car:'LD',ov:{LW:[124,9],C:[124,42],RW:[124,70],RD:[116,46]},say:'LD takes the puck over their blue line first. The forwards wait at the line so nobody is offside.'},
   {p:[140,22],car:'LD',ov:{LW:[129,9],RD:[128,46],RW:[178,54]},say:'LD skates over their blue line. LW slides up to take LD\'s spot at the point: someone always covers for a D who jumps in. RD moves to the middle of the blue line.'},
   {p:[162,32],car:'LD',ov:{LW:[129,9],RD:[127,44],C:[182,44],RW:[178,56]},say:'LD drives to the net. C goes to the front and RW to the far post, both with sticks on the ice, ready for a pass or a rebound.'},
   {shot:1,say:'LD shoots, or passes to RW at the far post if the goalie comes out.'},
@@ -512,7 +515,8 @@ const PLAYS=[
   {p:[100,42.5],car:'C',ov:{C:[97,42.5],LW:[97,27],RW:[97,58],LD:[80,30],RD:[80,55]},say:'Faceoff at centre. Wings line up on the circle, D stand behind.'},
   {p:[83,30],car:'LD',say:'C wins it back to LD. The wings take off wide.'},
   {p:[104,10],car:'LW',say:'LD passes to LW in full stride. Go!'},
-  {p:[134,10],car:'LW',say:'LW gets it deep. C and RW drive to the net.'}]},
+  {p:[128,10],car:'LW',ov:{C:[123,40],RW:[122,68]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
+  {p:[150,9],car:'LW',say:'LW gets it deep. C and RW drive to the net.'}]},
  {name:'Breakaway!',key:'Go fast, pick your move early, look at the goalie, follow the shot.',f:[
   {p:[95,40],car:'C',opp:[[86,28],[83,56],[186,42.5,'G']],ov:{LW:[78,14],RW:[75,68],LD:[55,32],RD:[55,55]},say:'C picks off a pass at centre and nobody is between C and their goalie: a breakaway! Go fast, puck out in front of you, head up.'},
   {p:[135,42],car:'C',opp:[[124,32],[120,52],[184,42.5,'G']],ov:{LW:[114,18],RW:[110,64],LD:[90,32],RD:[90,55]},say:'Skate straight at the net through the middle. Do not slow down or look back, or the chasers catch you. Pick your move before you reach the faceoff dots.'},
