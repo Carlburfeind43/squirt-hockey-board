@@ -102,6 +102,7 @@ body:not([data-mode=drills]) #drp,body:not([data-mode=drills]) #dro{display:none
 .stop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
 .tog{display:none;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;user-select:none}
 [data-mode=plays] .tog{display:inline-flex}
+.sm{display:none}
 .tog input{width:22px;height:22px;margin:0;accent-color:var(--red);cursor:pointer}
 #more p{margin:0 0 12px}
 #more h3{font:700 22px/1.1 "Saira Condensed",sans-serif;margin:18px 0 8px}
@@ -116,7 +117,11 @@ body:not([data-mode=drills]) #drp,body:not([data-mode=drills]) #dro{display:none
 .modes{order:0;display:flex;margin-bottom:6px}.modes button{flex:1;min-height:40px;padding:4px}
 .bar2{order:4;margin:6px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .bar2 button{font-size:15px;padding:6px 4px}
-body:not([data-mode=board]) .sit p{-webkit-line-clamp:3}
+body:not([data-mode=board]) .sit p{-webkit-line-clamp:3;min-height:4.05em}
+.sit p{min-height:2.7em}
+.sit h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#opts,#opts:empty{display:flex;min-height:28px}
+.stop{flex-wrap:nowrap}.stop h2{flex:1 1 auto}.tog{flex:none;min-height:36px}.sm{display:inline}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .app header{padding:8px 16px!important}
 .app h1{font-size:22px;margin:0}
@@ -140,7 +145,10 @@ svg#rink{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 }
 @media (max-height:500px){
 .app header,[data-mode=board] .sit p{display:none}
-body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2}
+body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2;min-height:2.7em}
+body:not([data-mode=board]) #opts{display:none!important}
+.modes button,.pre button{min-height:34px!important}.bar2 button,.bar button{min-height:40px}
+.stop{flex-basis:100%}
 .sit{flex-direction:row;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 #opts{margin:0}
 .bar{grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))}
@@ -210,7 +218,7 @@ body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2}
 </div>
 <p class="cap" id="cap">Our net is on the left. We attack to the right.</p>
 
-<div class="sit"><div class="stop"><h2 id="sit">Their end, we have the puck</h2><label class="tog" for="showOpp"><input type="checkbox" id="showOpp"> Show other team</label></div><p id="tip"></p><ol id="opts"></ol></div>
+<div class="sit"><div class="stop"><h2 id="sit">Their end, we have the puck</h2><label class="tog" for="showOpp"><input type="checkbox" id="showOpp"> <span class="lg">Show other team</span><span class="sm">Other team</span></label></div><p id="tip"></p><ol id="opts"></ol></div>
 </div></main>
 </div>
 <section class="band jobs"><div class="in"><h2 id="who">Who does what</h2><ul id="jobs"></ul><div id="more"></div></div></section>
@@ -362,7 +370,7 @@ const els=Object.fromEntries(IDS.map(i=>[i,pl.querySelector(`[data-id="${i}"]`)]
 
 function layout(){
   const b=svg.parentElement,app=matchMedia('(max-width:700px),(max-height:500px)').matches,w=b.clientWidth,hh=b.clientHeight;
-  vert=app?w<hh*1.15:w<600;
+  vert=app?innerHeight>innerWidth:w<600;
   if(app){const[vw,vh]=vert?[89,204]:[204,89],g=24,s=Math.max(Math.min((w-2*g)/vw,hh/vh),0);
     Object.assign(svg.style,{inset:'auto',width:vw*s+'px',height:vh*s+'px',left:(w-vw*s)/2+'px',top:(hh-vh*s)/2+'px'})}
   else svg.removeAttribute('style');
