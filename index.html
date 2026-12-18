@@ -513,6 +513,13 @@ const PLAYS=[
   {p:[83,30],car:'LD',say:'C wins it back to LD. The wings take off wide.'},
   {p:[104,10],car:'LW',say:'LD passes to LW in full stride. Go!'},
   {p:[134,10],car:'LW',say:'LW gets it deep. C and RW drive to the net.'}]},
+ {name:'Breakaway!',key:'Go fast, pick your move early, look at the goalie, follow the shot.',f:[
+  {p:[95,40],car:'C',opp:[[86,28],[83,56],[186,42.5,'G']],ov:{LW:[78,14],RW:[75,68],LD:[55,32],RD:[55,55]},say:'C picks off a pass at centre and nobody is between C and their goalie: a breakaway! Go fast, puck out in front of you, head up.'},
+  {p:[135,42],car:'C',opp:[[124,32],[120,52],[184,42.5,'G']],ov:{LW:[114,18],RW:[110,64],LD:[90,32],RD:[90,55]},say:'Skate straight at the net through the middle. Do not slow down or look back, or the chasers catch you. Pick your move before you reach the faceoff dots.'},
+  {p:[164,42],car:'C',opp:[[154,34],[149,50],[182,42.5,'G']],ov:{LW:[146,22],RW:[138,60],LD:[118,32],RD:[115,52]},say:'Look at the goalie, not the puck. Move 1: shoot early, high glove side or between the legs. Move 2: deke, fake to your forehand then pull it to your backhand. Never skate into the goalie.'},
+  {shot:1,opp:[[164,36],[158,50],[183,42.5,'G']],ov:{LW:[170,30]},say:'C shoots! LW keeps skating hard to the net for a rebound in case the goalie makes the save.'},
+  {p:[183,35],car:'LW',opp:[[170,38],[164,50],[186,44,'G']],ov:{C:[178,48],LW:[180,34]},say:'The goalie makes the save but LW gets to the rebound first. Always follow your shots and your teammates\' shots.'},
+  {shot:1,say:'Goal! The breakaway works because C went fast and LW never stopped skating.'}]},
  {name:'Protect the house',key:'One on the puck, everyone else between their player and our net.',f:[
   {p:[16,14],have:false,say:'Puck in our corner: LD goes to the puck, RD guards the front of our net, C in the low slot, wings cover the points.'},
   {p:[66,12],have:false,say:'They pass up to the point. LW jumps out to pressure; everyone else stays home.'},
@@ -605,12 +612,12 @@ function renderPlay(){
   for(const i of IDS)els[i].classList.toggle('car',i===F.car);
   const o=oppOf(P,fi);document.body.classList.toggle('dz',!!P.zone);
   while(opp.children.length<o.length)opp.insertAdjacentHTML('beforeend','<g><circle r="3.4"/><text dy="1.2">X</text></g>');
-  [...opp.children].forEach((g,k)=>g.style.display=k<o.length?'':'none');
+  [...opp.children].forEach((g,k)=>{g.style.display=k<o.length?'':'none';if(k<o.length)g.lastChild.textContent=o[k][2]||'X'});
   tween(last&&last.P.f[last.i]?framePos(last.P,last.i):null,F,last?oppOf(last.P,last.i):[],o,liveOn?1500:900);last={P,i:fi};
   $('sit').textContent=P.name;$('tip').textContent=`Step ${fi+1} of ${P.f.length}: ${f.say}`;
   $('opts').innerHTML=`<li>${P.key}</li>`;
   $('who').textContent='How the play works';$('jobs').innerHTML='';
-  $('more').innerHTML=`<ol class="steps">${P.f.map((x,i)=>`<li><button data-f="${i}" class="${i===fi?'now':''}"><b>${i+1}</b>${x.say}</button></li>`).join('')}</ol><p class="note">Arrows show what happens next: coloured lines are players skating, dashed black is the puck moving, red is a shot. Players marked X are the other team; grey arrows show where they skate.</p>`;
+  $('more').innerHTML=`<ol class="steps">${P.f.map((x,i)=>`<li><button data-f="${i}" class="${i===fi?'now':''}"><b>${i+1}</b>${x.say}</button></li>`).join('')}</ol><p class="note">Arrows show what happens next: coloured lines are players skating, dashed black is the puck moving, red is a shot. Players marked X are the other team (G is their goalie); grey arrows show where they skate.</p>`;
   arw.innerHTML='';clearTimeout(arwT);arwT=setTimeout(playArrows,950);
   bar2(fi>0,fi<P.f.length-1);
 }
