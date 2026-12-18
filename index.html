@@ -143,6 +143,9 @@ svg#rink{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 .bar>button{font-size:15px;padding:6px 4px}
 .jobs h2{font-size:22px}
 }
+@media (max-width:700px) and (orientation:portrait){
+.app{height:auto}.board{flex:none}
+}
 @media (max-height:500px){
 .app header,[data-mode=board] .sit p{display:none}
 body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2;min-height:2.7em}
@@ -235,7 +238,7 @@ const PRESETS=[['Behind our net',4,42.5],['Our corner',16,13],['Our point',68,73
 const $=i=>document.getElementById(i);
 const svg=$('rink'),turn=$('turn'),pl=$('pl'),puck=$('puck'),arw=$('arw');
 let st={px:182,py:16,have:true,car:null,ov:{}};
-let hist=[],vert=false,drag=null,downAt=null,moved=false,cur=null,arwT=0,playT=0,prev=null,ozPasses=0,shot=false;
+let ps=1,hist=[],vert=false,drag=null,downAt=null,moved=false,cur=null,arwT=0,playT=0,prev=null,ozPasses=0,shot=false;
 
 const inRink=(x,y,m)=>{
   x=Math.min(Math.max(x,m),W-m);y=Math.min(Math.max(y,m),H-m);
@@ -370,10 +373,13 @@ const els=Object.fromEntries(IDS.map(i=>[i,pl.querySelector(`[data-id="${i}"]`)]
 
 function layout(){
   const b=svg.parentElement,app=matchMedia('(max-width:700px),(max-height:500px)').matches,w=b.clientWidth,hh=b.clientHeight;
-  vert=app?innerHeight>innerWidth:w<600;
-  if(app){const[vw,vh]=vert?[89,204]:[204,89],g=24,s=Math.max(Math.min((w-2*g)/vw,hh/vh),0);
-    Object.assign(svg.style,{inset:'auto',width:vw*s+'px',height:vh*s+'px',left:(w-vw*s)/2+'px',top:(hh-vh*s)/2+'px'})}
-  else svg.removeAttribute('style');
+  vert=false;
+  const tall=app&&innerHeight>innerWidth;
+  if(app){const[vw,vh]=[204,89],g=10,s=Math.max(tall?(w-2*g)/vw:Math.min((w-2*g)/vw,hh/vh),0);
+    if(tall){const bh=Math.round(vh*s)+'px';if(b.style.height!==bh)b.style.height=bh}else if(b.style.height)b.style.height='';
+    Object.assign(svg.style,{inset:'auto',width:vw*s+'px',height:vh*s+'px',left:(w-vw*s)/2+'px',top:tall?'0px':(hh-vh*s)/2+'px'})}
+  else{svg.removeAttribute('style');if(b.style.height)b.style.height=''}
+  {const ppu=svg.getBoundingClientRect().width/204||3;ps=Math.min(1.9,Math.max(1,11/(4.3*ppu)))}
   svg.setAttribute('viewBox',vert?'-2 -2 89 204':'-2 -2 204 89');
   turn.setAttribute('transform',vert?'matrix(0,-1,1,0,0,200)':'');
   for(const[id,x,y]of[['l1',11,53.5],['l2',189,53.5],['l3',36,43.5]]){const[a,b]=toView(x,y);$(id).setAttribute('x',a);$(id).setAttribute('y',b)}
@@ -401,10 +407,10 @@ function render(){
   r.pos={};
   for(const i of IDS){
     const v=st.ov[i],p=inRink(v?v[0]:r.o[i].x,v?v[1]:r.o[i].y,4.5);
-    r.pos[i]=p;tr(els[i],...p,vert?1.25:1);els[i].classList.toggle('car',r.o[i].car&&!v);
+    r.pos[i]=p;tr(els[i],...p,ps);els[i].classList.toggle('car',r.o[i].car&&!v);
   }
   cur=r;
-  tr(puck,st.px,st.py,vert?1.25:1);
+  tr(puck,st.px,st.py,ps);
   $('sit').textContent=r.sit;$('tip').textContent=r.tip;
   $('opts').innerHTML=st.have?r.passes.map((t,i)=>`<li>${i+1}. ${label(t)}</li>`).join(''):'';
   $('jobs').innerHTML=IDS.map(i=>`<li class="${KIND[i]}"><b>${i}</b><div><strong>${NAMES[i]}${r.o[i].car&&st.have?' (has the puck)':''}</strong><span>${r.o[i].job}</span>${st.ov[i]?' <em>moved by you</em>':''}</div></li>`).join('');
@@ -447,12 +453,16 @@ function play(){
 
 svg.addEventListener('pointerdown',e=>{
   if(e.button>0||mode!=='board')return;
-  const t=e.target.closest('[data-id]'),q=pt(e),[ix,iy]=inRink(...q,0);
-  if(!t&&!e.target.closest('#puck')&&Math.hypot(ix-q[0],iy-q[1])>.01)return;
+  const q=pt(e),[ix,iy]=inRink(...q,0);
+  let t=null,bd=5.2*ps;
+  for(const i of IDS){const p=cur.pos[i],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<bd){bd=d;t=i}}
+  const dp=Math.hypot(st.px-q[0],st.py-q[1]),onPuck=dp<3.2*ps&&(!t||dp<bd);
+  if(onPuck)t=null;
+  if(!t&&!onPuck&&Math.hypot(ix-q[0],iy-q[1])>.01)return;
   stop();save();
-  drag=t?t.dataset.id:'puck';downAt=q;moved=false;
-  if(!t&&!e.target.closest('#puck')){setPuck(...downAt);st.car=null}
-  (t||puck).classList.add('held');
+  drag=t||'puck';downAt=q;moved=false;
+  if(!t&&!onPuck){setPuck(...downAt);st.car=null}
+  (t?els[t]:puck).classList.add('held');
   svg.setPointerCapture(e.pointerId);e.preventDefault();render();
 });
 svg.addEventListener('pointermove',e=>{
@@ -695,7 +705,7 @@ let last=null,tw=0;
 const ease=t=>t<.5?2*t*t:1-((2-2*t)**2)/2;
 function tween(A,B,oa,ob,dur){
   cancelAnimationFrame(tw);
-  const sc=vert?1.25:1,og=[...opp.children];
+  const sc=ps,og=[...opp.children];
   const put=(a,b,e,pe)=>{
     const pk=a?[a.puck[0]+(b.puck[0]-a.puck[0])*pe,a.puck[1]+(b.puck[1]-a.puck[1])*pe]:b.puck;
     for(const id of IDS){let x=a?a.pos[id][0]+(b.pos[id][0]-a.pos[id][0])*e:b.pos[id][0],y=a?a.pos[id][1]+(b.pos[id][1]-a.pos[id][1])*e:b.pos[id][1];
