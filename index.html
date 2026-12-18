@@ -83,6 +83,7 @@ body:not([data-mode=drills]) #drp,body:not([data-mode=drills]) #dro{display:none
 #dz,#l3{display:none}body.dz #dz,body.dz #l3{display:inline}
 #dz{fill:var(--red);fill-opacity:.14;stroke:var(--red);stroke-width:.3;stroke-dasharray:1 .8}#l3{fill:var(--red)}
 #opp g{transition:transform .9s ease}
+#cd{fill:var(--ink);opacity:.28;font:800 22px "Saira Condensed",sans-serif;text-anchor:middle;pointer-events:none}
 [data-mode=plays] .p,[data-mode=plays] #puck,[data-mode=plays] #opp g{transition:none!important}body.live #arw{display:none}
 #arw line.k-o{stroke:var(--mute)}
 #opp circle{fill:var(--bg);stroke:var(--mute);stroke-width:.5}
@@ -199,6 +200,7 @@ body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2}
   <g id="arw"></g>
   <g id="opp"></g>
   <g id="pl"></g>
+  <text id="cd" style="display:none"></text>
   <g id="puck"><circle r="6" fill="transparent"/><circle r="1.9" fill="#0b0b0b" stroke="#fff" stroke-width=".45"/></g>
 </svg>
 </div>
@@ -480,13 +482,13 @@ const PLAYS=[
   {p:[146,56],car:'C',ov:{RW:[160,70],LW:[150,24],LD:[127,14],RD:[127,50]},say:'Now the puck is in, so everyone goes together: C drives wide, RW heads for the net, LW comes in high. D hold the blue line.'},
   {p:[162,64],car:'C',say:'C has three options: RW at the front of the net, LW in the high slot, or shoot.'}]},
  {name:'D-to-D breakout',key:'Pressure on one side? Go the other way.',f:[
-  {p:[6,38],car:'LD',opp:[[24,20]],say:'Their forward is chasing LD. LD takes the puck behind our net.'},
+  {p:[8,30],car:'LD',opp:[[26,18]],say:'Their forward is chasing LD. LD takes the puck behind our net.'},
   {p:[23,62],car:'RD',opp:[[14,32]],say:'LD passes D to D to RD on the open side.'},
   {p:[55,79],car:'RW',opp:[[16,50]],say:'RD hits RW on the boards. The forechecker is stuck on the wrong side.'},
   {p:[100,74],car:'RW',say:'RW skates it up the open side. C and LW join the rush.'}]},
  {name:'Wide rush, drive the net',key:'One wide, one to the net, one to the far post.',f:[
   {p:[110,12],car:'LW',say:'LW carries the puck wide down the boards.'},
-  {p:[129,10],car:'LW',ov:{C:[124,40],RW:[123,66]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
+  {p:[129,10],car:'LW',ov:{C:[124,40],RW:[123,66],LD:[106,28],RD:[104,56]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
   {p:[146,10],car:'LW',ov:{C:[160,40],RW:[152,64]},say:'C drives straight to the net, stick on the ice. RW heads for the far post.'},
   {p:[178,57],car:'RW',ov:{C:[180,38],LW:[158,14]},say:'LW passes across to RW at the far post.'},
   {shot:1,say:'RW shoots into the open side. C is at the net for the rebound.'}]},
@@ -510,13 +512,13 @@ const PLAYS=[
  {name:'Behind the net, out front',key:'Go behind, pass out front, shoot fast.',f:[
   {p:[170,74],car:'RW',say:'RW carries down low toward the corner.'},
   {p:[194,50],car:'RW',ov:{C:[178,38]},say:'RW goes behind their net. C gets to the front with the stick on the ice.'},
-  {p:[181,38],car:'C',ov:{RW:[190,58]},say:'RW passes out front to C.'},
+  {p:[181,38],car:'C',ov:{RW:[190,58],LW:[163,28]},say:'RW passes out front to C.'},
   {shot:1,say:'C shoots right away. Quick shots beat goalies.'}]},
  {name:'Faceoff win at centre',key:'Win it back, wings go!',f:[
   {p:[100,42.5],car:'C',ov:{C:[97,42.5],LW:[97,27],RW:[97,58],LD:[80,30],RD:[80,55]},say:'Faceoff at centre. Wings line up on the circle, D stand behind.'},
   {p:[83,30],car:'LD',say:'C wins it back to LD. The wings take off wide.'},
   {p:[104,10],car:'LW',say:'LD passes to LW in full stride. Go!'},
-  {p:[128,10],car:'LW',ov:{C:[123,40],RW:[122,68]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
+  {p:[128,10],car:'LW',ov:{C:[123,40],RW:[122,68],LD:[106,28],RD:[104,56]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
   {p:[150,9],car:'LW',ov:{C:[166,40],RW:[158,56]},say:'LW gets it deep. C and RW drive to the net.'}]},
  {name:'Breakaway!',key:'Go fast, pick your move early, look at the goalie, follow the shot.',f:[
   {p:[95,40],car:'C',opp:[[86,28],[83,56],[186,42.5,'G']],ov:{LW:[78,14],RW:[75,68],LD:[55,32],RD:[55,55]},say:'C picks off a pass at centre and nobody is between C and their goalie: a breakaway! Go fast, puck out in front of you, head up.'},
@@ -685,7 +687,7 @@ function renderPre(){
   const sel=mode==='plays'?pi:mode==='drills'?di:-1;
   $('pre').innerHTML=`<span>${mode==='board'?'Put the puck:':mode==='plays'?'Play:':'Drill:'}</span>`+list.map((n,i)=>`${mode==='plays'&&PLAYS[i].grp?`<span>${PLAYS[i].grp}</span>`:''}<button data-p="${i}" aria-pressed="${i===sel}">${n}</button>`).join('');
 }
-const stopAuto=()=>{clearTimeout(autoT);autoT=0;liveOn=false;document.body.classList.remove('live');if(mode!=='board')bar2(!$('sBack').disabled,!$('sNext').disabled)};
+const stopAuto=()=>{clearTimeout(autoT);autoT=0;$('cd').style.display='none';liveOn=false;document.body.classList.remove('live');if(mode!=='board')bar2(!$('sBack').disabled,!$('sNext').disabled)};
 function step(d){
   if(mode==='plays'){const n=PLAYS[pi].f.length;fi=Math.min(Math.max(fi+d,0),n-1);renderPlay()}
   else if(mode==='drills'){const n=DRILLS[di].steps.length;ds=Math.min(Math.max(ds+d,0),n);return renderDrill()}
@@ -694,16 +696,21 @@ function step(d){
 function auto(live){
   if(autoT){stopAuto();return}
   liveOn=!!live;document.body.classList.toggle('live',liveOn);
-  if(mode==='plays'&&(live||fi>=PLAYS[pi].f.length-1))fi=-1;
-  if(mode==='drills'&&live)ds=0;
-  if(mode==='drills'&&ds>=DRILLS[di].steps.length)ds=0;
+  const fresh=mode==='plays'?(live||fi===0||fi>=PLAYS[pi].f.length-1):(live||ds===0||ds>=DRILLS[di].steps.length);
+  if(fresh){if(mode==='plays'){fi=0;renderPlay()}else{ds=0;renderDrill()}}
   const go=()=>{
     const end=mode==='plays'?fi>=PLAYS[pi].f.length-1:ds>=DRILLS[di].steps.length;
     if(end){stopAuto();return}
     autoT=-1;const t=step(1);
     autoT=setTimeout(go,mode==='plays'?(liveOn?1500:2600):liveOn?t+150:Math.max(t,600)+900);bar2(!$('sBack').disabled,!$('sNext').disabled);
   };
-  autoT=-1;go();
+  const cd=$('cd'),count=k=>{
+    if(!k){cd.style.display='none';go();return}
+    const[a,b]=vert?[42.5,100]:[100,42.5];cd.setAttribute('x',a);cd.setAttribute('y',b+7);cd.textContent=k;cd.style.display='';
+    $('tip').textContent=(mode==='plays'?'Get set: everyone in their starting spots.':'Get set: '+DRILLS[di].setup)+` Starting in ${k}…`;
+    autoT=setTimeout(()=>count(k-1),1000);bar2(!$('sBack').disabled,!$('sNext').disabled);
+  };
+  autoT=-1;if(fresh)count(3);else go();
 }
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===mode)return;stopAuto();stop();mode=b.dataset.m;renderPre();draw()};
 $('pre').onclick=e=>{
