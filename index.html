@@ -99,6 +99,10 @@ body:not([data-mode=drills]) #drp,body:not([data-mode=drills]) #dro{display:none
 .dm circle{stroke:#fff;stroke-width:.5}.dm.f circle{fill:var(--red)}.dm.d circle{fill:var(--blue)}.dm.c circle{fill:var(--ink)}
 .dm text{fill:#fff;font:800 2.9px "Saira Condensed",sans-serif;text-anchor:middle}.dm.c text{fill:var(--bg)}
 #more{max-width:75ch}
+.stop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.tog{display:none;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;user-select:none}
+[data-mode=plays] .tog{display:inline-flex}
+.tog input{width:22px;height:22px;margin:0;accent-color:var(--red);cursor:pointer}
 #more p{margin:0 0 12px}
 #more h3{font:700 22px/1.1 "Saira Condensed",sans-serif;margin:18px 0 8px}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
@@ -206,7 +210,7 @@ body:not([data-mode=board]) .sit p{flex-basis:100%;-webkit-line-clamp:2}
 </div>
 <p class="cap" id="cap">Our net is on the left. We attack to the right.</p>
 
-<div class="sit"><h2 id="sit">Their end, we have the puck</h2><p id="tip"></p><ol id="opts"></ol></div>
+<div class="sit"><div class="stop"><h2 id="sit">Their end, we have the puck</h2><label class="tog" for="showOpp"><input type="checkbox" id="showOpp"> Show other team</label></div><p id="tip"></p><ol id="opts"></ol></div>
 </div></main>
 </div>
 <section class="band jobs"><div class="in"><h2 id="who">Who does what</h2><ul id="jobs"></ul><div id="more"></div></div></section>
@@ -535,7 +539,7 @@ const PLAYS=[
   {p:[104,10],car:'LW',say:'LD passes to LW in full stride. Go!'},
   {p:[128,10],car:'LW',ov:{C:[123,40],RW:[122,68],LD:[106,28],RD:[104,56]},say:'LW takes the puck over the blue line first. C and RW are right behind, onside.'},
   {p:[150,9],car:'LW',ov:{C:[166,40],RW:[158,56]},say:'LW gets it deep. C and RW drive to the net.'}]},
- {name:'Breakaway!',key:'Go fast, pick your move early, look at the goalie, follow the shot.',f:[
+ {name:'Breakaway!',trail:2,key:'Go fast, pick your move early, look at the goalie, follow the shot.',f:[
   {p:[92,26],have:false,opp:[[95,26],[88,58],[186,42.5,'G']],ov:{C:[104,40],LW:[108,16],RW:[106,66],LD:[72,32],RD:[72,54]},say:'Their forward has the puck and wants to pass across to a teammate. C watches the puck carrier\'s stick.'},
   {p:[96,40],have:false,opp:[[94,27],[86,56],[186,42.5,'G']],ov:{C:[101,42],LW:[100,16],RW:[98,66],LD:[72,32],RD:[72,54]},say:'They try the pass across. C jumps into the passing lane and picks it off.'},
   {p:[95,40],car:'C',opp:[[86,28],[83,56],[186,42.5,'G']],ov:{LW:[78,14],RW:[75,68],LD:[55,32],RD:[55,55]},say:'C picks off a pass at centre and nobody is between C and their goalie: a breakaway! Go fast, puck out in front of you, head up.'},
@@ -551,7 +555,7 @@ const PLAYS=[
   {p:[66,12],have:false,say:'They pass up to the point. LW jumps out to pressure; everyone else stays home.'},
   {p:[66,72],have:false,say:'Pass across to the other point. RW jumps out, LW drops back to the high slot.'},
   {p:[16,72],have:false,say:'The puck goes down the other wall. RD takes the puck, LD slides in front of our net.'}]},
- {name:'1-on-1 against us',grp:'Defending a rush:',zone:1,key:'Skate backwards early, inside-out, steer them to the boards.',f:[
+ {name:'1-on-1 against us',trail:1,grp:'Defending a rush:',zone:1,key:'Skate backwards early, inside-out, steer them to the boards.',f:[
   {p:[158,52],car:'C',say:'We are attacking in their end. C tries a pass through the middle.'},
   {p:[134,32],have:false,ring:'LD',opp:[[137,32]],ov:{LD:[100,36],RD:[150,64],C:[150,42],LW:[158,20],RW:[160,66]},say:'Their forward picks it off and heads up ice. LD is the last one back.'},
   {p:[112,30],have:false,ring:'LD',opp:[[115,30]],ov:{LD:[82,36],RD:[136,62],C:[140,42],LW:[150,20],RW:[152,66]},say:'Their forward breaks out with the puck and LD is the only one back. LD starts skating backwards now, about two stick lengths away. Our forwards turn and race back.'},
@@ -560,7 +564,7 @@ const PLAYS=[
   {p:[36,12],have:false,ring:'LD',opp:[[39,10]],ov:{LD:[34,20],RD:[62,56],C:[46,17],LW:[72,26],RW:[72,58]},say:'They are stuck outside the dots, so all they have is a bad-angle shot. The goalie squares up to the shooter.'},
   {shot:2,say:'Save! LD stays between them and the net and clears away the rebound.'},
   {p:[30,20],car:'LD',opp:[[40,12]],say:'We win the puck. LD takes it and we break out.'}]},
- {name:'2-on-1 against us',zone:1,key:'D takes the pass, goalie takes the shooter.',f:[
+ {name:'2-on-1 against us',trail:1,zone:1,key:'D takes the pass, goalie takes the shooter.',f:[
   {p:[160,30],car:'LW',ov:{RD:[160,58]},say:'We are attacking in their end. RD has jumped in deep to help.'},
   {p:[140,28],have:false,ring:'LD',opp:[[143,28],[146,60]],ov:{LD:[104,42],RD:[160,60],C:[162,44],LW:[165,24],RW:[168,64]},say:'They win the puck and two of them break out. RD is caught deep, so LD is the last one back.'},
   {p:[115,25],have:false,ring:'LD',opp:[[118,25],[121,60]],ov:{LD:[80,42],RD:[140,56],C:[142,40],LW:[150,18],RW:[152,66]},say:'Two of theirs and one of ours: a 2-on-1. LD skates backwards in the middle, right between the two attackers. Our forwards race back.'},
@@ -626,12 +630,39 @@ function framePos(P,i){
   return{pos,car:f.ring||(have&&f.car?f.car:IDS.find(i=>r.o[i].car)),puck:f.p,have,jobs:r.o};
 }
 const oppOf=(P,i)=>{const f=P.f[i];if(f.opp)return f.opp;if(f.shot)return oppOf(P,i-1);return f.have===false?[[f.p[0]+3,f.p[1]]]:[]};
+let showOpp=false;try{showOpp=localStorage.getItem('squirt-showOpp')==='1'}catch(e){}
+const oppCache=new Map();
+function oppSeq(P){
+  if(oppCache.has(P))return oppCache.get(P);
+  const seq=[];
+  P.f.forEach((f,i)=>{
+    const ex=oppOf(P,i);let j=i;while(j>0&&P.f[j].shot)j--;
+    const F=framePos(P,j),r=plan(W-F.puck[0],H-F.puck[1],!F.have,null),prev=seq[i-1];
+    const auto=IDS.map(k=>inRink(W-r.o[k].x,H-r.o[k].y,4.5));
+    if(P.trail&&ex.length&&(!F.have||P.trail===2)){const mx=Math.max(...ex.filter(q=>q[2]!=='G').map(q=>q[0]));auto.forEach((q,k)=>{if(k<5)q[0]=F.have?Math.min(q[0],F.puck[0]-18):Math.max(q[0],mx+22)})}
+    const cur=auto.map((a,k)=>{let q=a;if(prev){const p=prev[k],d=Math.hypot(a[0]-p[0],a[1]-p[1]);if(d>36)q=[p[0]+(a[0]-p[0])*36/d,p[1]+(a[1]-p[1])*36/d]}return[q[0],q[1],k===5?'G':'X',k===5]});
+    const ref=prev||auto,used=new Set();
+    ex.forEach(q=>{let best=-1,bd=1e9;ref.forEach((a,k)=>{if(used.has(k)||(q[2]==='G')!==(k===5))return;const d=Math.hypot(a[0]-q[0],a[1]-q[1]);if(d<bd){bd=d;best=k}});if(best>=0){used.add(best);cur[best]=[q[0],q[1],q[2]||'X',true]}});
+    const onside=()=>{if(!F.have&&F.puck[0]>74.5)cur.forEach((q,k)=>{if(k<5&&!q[3]&&q[0]<76.5)q[0]=76.5})};
+    onside();
+    for(let it=0;it<8;it++)for(let a=0;a<6;a++)for(let b=a+1;b<6;b++){
+      const A=cur[a],B=cur[b],dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)||.01;if(d>=7.5||(A[3]&&B[3]))continue;
+      const push=(7.5-d),ux=d<.5?0:dx/d,uy=d<.5?(A[1]<CY?1:-1):dy/d,fa=A[3]?0:B[3]?1:.5,fb=1-fa;
+      if(!A[3]){[A[0],A[1]]=inRink(A[0]-ux*push*fa,A[1]-uy*push*fa,4.5)}
+      if(!B[3]){[B[0],B[1]]=inRink(B[0]+ux*push*fb,B[1]+uy*push*fb,4.5)}
+    }
+    onside();
+    seq.push(cur);
+  });
+  oppCache.set(P,seq);return seq;
+}
+function oppTeam(P,i){return showOpp?oppSeq(P)[i].map(q=>[q[0],q[1],q[2]]):oppOf(P,i)}
 const seg=(a,b,cls,s1,s2)=>{const[a1,b1]=toward(...a,...b,s1),[a2,b2]=toward(...b,...a,s2),[x1,y1]=toView(a1,b1),[x2,y2]=toView(a2,b2);return Math.hypot(a2-a1,b2-b1)<2?'':`<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`};
 function playArrows(){
   const P=PLAYS[pi];if(fi>=P.f.length-1){arw.innerHTML='';return}
   const a=framePos(P,fi),b=framePos(P,fi+1);let s='';
   for(const id of IDS){if(id===a.car&&a.have&&b.car===a.car&&!b.shot)continue;if(Math.hypot(b.pos[id][0]-a.pos[id][0],b.pos[id][1]-a.pos[id][1])>9)s+=seg(a.pos[id],b.pos[id],'sk k-'+KIND[id],3.5,5)}
-  oppOf(P,fi).forEach((q,k)=>{const z=oppOf(P,fi+1)[k];if(z&&Math.hypot(z[0]-q[0],z[1]-q[1])>9)s+=seg(q,z,'sk k-o',3.5,5)});
+  oppTeam(P,fi).forEach((q,k)=>{const z=oppTeam(P,fi+1)[k];if(z&&Math.hypot(z[0]-q[0],z[1]-q[1])>9)s+=seg(q,z,'sk k-o',3.5,5)});
   if(b.shot)s+=seg(a.puck,b.puck,'shot',2.5,1.5);
   else if(b.car!==a.car||!a.have)s+=seg(a.puck,b.puck,'pass',2.5,2.5);
   else s+=seg(a.pos[a.car],b.pos[a.car],'sk k-'+KIND[a.car],3.5,5);
@@ -640,14 +671,14 @@ function playArrows(){
 function renderPlay(){
   const P=PLAYS[pi],f=P.f[fi],F=framePos(P,fi);
   for(const i of IDS)els[i].classList.toggle('car',i===F.car);
-  const o=oppOf(P,fi);document.body.classList.toggle('dz',!!P.zone);
+  const o=oppTeam(P,fi);document.body.classList.toggle('dz',!!P.zone);
   while(opp.children.length<o.length)opp.insertAdjacentHTML('beforeend','<g><circle r="3.4"/><text dy="1.2">X</text></g>');
   [...opp.children].forEach((g,k)=>{g.style.display=k<o.length?'':'none';if(k<o.length)g.lastChild.textContent=o[k][2]||'X'});
-  tween(last&&last.P.f[last.i]?framePos(last.P,last.i):null,F,last?oppOf(last.P,last.i):[],o,liveOn?1500:900);last={P,i:fi};
+  tween(last&&last.P.f[last.i]?framePos(last.P,last.i):null,F,last?oppTeam(last.P,last.i):[],o,liveOn?1500:900);last={P,i:fi};
   $('sit').textContent=P.name;$('tip').textContent=`Step ${fi+1} of ${P.f.length}: ${f.say}`;
   $('opts').innerHTML=`<li>${P.key}</li>`;
   $('who').textContent='How the play works';$('jobs').innerHTML='';
-  $('more').innerHTML=`<ol class="steps">${P.f.map((x,i)=>`<li><button data-f="${i}" class="${i===fi?'now':''}"><b>${i+1}</b>${x.say}</button></li>`).join('')}</ol><p class="note">Arrows show what happens next: coloured lines are players skating, dashed black is the puck moving, red is a shot. Players marked X are the other team (G is their goalie); grey arrows show where they skate.</p>`;
+  $('more').innerHTML=`<ol class="steps">${P.f.map((x,i)=>`<li><button data-f="${i}" class="${i===fi?'now':''}"><b>${i+1}</b>${x.say}</button></li>`).join('')}</ol><p class="note">Arrows show what happens next: coloured lines are players skating, dashed black is the puck moving, red is a shot. Players marked X are the other team (G is their goalie); grey arrows show where they skate. Tick Show other team to see all of them.</p>`;
   arw.innerHTML='';clearTimeout(arwT);arwT=setTimeout(playArrows,950);
   bar2(fi>0,fi<P.f.length-1);
 }
@@ -747,6 +778,8 @@ $('sNext').onclick=()=>{stopAuto();step(1)};
 $('sAuto').onclick=()=>auto(false);
 $('sLive').onclick=()=>auto(true);
 $('more').onclick=e=>{const b=e.target.closest('[data-f],[data-s]');if(!b)return;stopAuto();if(b.dataset.f){fi=+b.dataset.f;renderPlay()}else{ds=+b.dataset.s;renderDrill()}};
+$('showOpp').checked=showOpp;
+$('showOpp').onchange=e=>{showOpp=e.target.checked;try{localStorage.setItem('squirt-showOpp',showOpp?'1':'0')}catch(x){}if(mode==='plays')renderPlay()};
 renderPre();
 
 const ro=new ResizeObserver(layout);ro.observe(svg.parentElement);
